@@ -1,0 +1,91 @@
+TABLE:students
+
+CREATE TABLE Students (
+    student_id INT PRIMARY KEY,
+    name VARCHAR(50),
+    marks INT,
+    class VARCHAR(10)
+);
+
+INSERT INTO Students (student_id, name, marks, class) VALUES
+(1, 'Aryan', 95, '10A'),
+(2, 'Bindu', 95, '10A'),
+(3, 'Charan', 92, '10A'),
+(4, 'Divya', 88, '10B'),
+(5, 'Esha', 88, '10B'),
+(6, 'Farhan', 85, '10B'),
+(7, 'Geeta', 95, '10B');
+
+TASK:Write a query to rank students within each class based on marks
+ (highest marks = rank 1). If two students have same marks, they should 
+get the same rank. The next rank should have no gap if same marks exist.
+
+ANS:: SELECT name,class,marks,
+           DENSE_RANK() OVER(PARTITION BY class ORDER BY marks DESC) rank_position
+      FROM Students;
+
+OUTPUT::
+        ---------------------------------------
+        |name	class	marks	rank_position |
+        ---------------------------------------
+        |Aryan	 10A	 95	      1       |
+        |Bindu	 10A	 95	      1       |
+        |Charan	 10A	 92	      2       |
+        |Geeta	 10B	 95	      1       |
+        |Divya	 10B	 88	      2       |
+        |Esha	 10B	 88	      2       |
+        |Farhan	 10B	 85	      3       |
+        ---------------------------------------
+__________________________________________________________________________________________
+TABLE:emplyees
+
+CREATE TABLE employees (
+    emp_id INT PRIMARY KEY,
+    name VARCHAR(50),
+    department VARCHAR(50),
+    salary INT
+);
+
+INSERT INTO employees (emp_id, name, department, salary) VALUES
+(101, 'Kiran', 'Sales', 50000),
+(102, 'Laxman', 'Sales', 48000),
+(103, 'Madhu', 'Sales', 48000),
+(104, 'Naina', 'Sales', 45000),
+(201, 'Omprakash', 'IT', 75000),
+(202, 'Priya', 'IT', 70000),
+(203, 'Qasim', 'IT', 70000);
+
+TASK::Company wants to assign a unique bonus ID to each employee within
+ their department based on salary (highest salary gets ID 1). Even if 
+salaries are same, each employee must get a different bonus ID (no ties).
+
+ANS:: SELECT name,department,salary,
+        ROW_NUMBER() OVER(PARTITION BY department ORDER BY salary DESC) AS rk
+      FROM employees;
+___________________________________________________________________________________________
+TABLE:players
+
+CREATE TABLE players (
+    player_id INT PRIMARY KEY,
+    name VARCHAR(50),
+    team VARCHAR(50),
+    points INT
+);
+
+INSERT INTO players (player_id, name, team, points) VALUES
+(1, 'Rahul', 'Tigers', 50),
+(2, 'Sachin', 'Tigers', 45),
+(3, 'Virat', 'Tigers', 45),
+(4, 'Dhoni', 'Lions', 48),
+(5, 'Rohit', 'Lions', 48),
+(6, 'Bumrah', 'Lions', 48),
+(7, 'Jadeja', 'Lions', 40);
+
+TASK:::  Create a ranking for players within each team based on points (highest points = rank 1).
+Players with same points get same rank
+Next rank should have gaps (1,2,2,4 style)
+
+ANS::  SELECT name,team,points,
+       RANK() OVER(PARTITION BY team ORDER BY points DESC) AS rk
+       FROM players;
+
